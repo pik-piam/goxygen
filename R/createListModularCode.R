@@ -209,11 +209,9 @@ createListModularCode <- function(cc, interfaces, path = ".", citation = NULL, #
   data <- flattenPageBlockList(data)
   extraPageBlocks <- data$extraPageBlocks
   data <- data$blocks
-
   data$citation <- citation
 
   full[["index"]] <- createIndexPage(data)
-
   # take only all modules into account or also core
   if (includeCore) {
     mLoop <- c("core", setdiff(sort(names(out)), "core"))
@@ -224,7 +222,6 @@ createListModularCode <- function(cc, interfaces, path = ".", citation = NULL, #
   for (m in mLoop) {
     realizations <- collectRealizations(m, cc, startType)
     extract <- flattenPageBlockList(realizations)
-
     realizations <- extract$blocks
     extraPageBlocks <- appendExtraPageBlocks(extraPageBlocks, extract$extraPageBlocks)
     data <- append(out[[m]], realizations)
@@ -233,10 +230,19 @@ createListModularCode <- function(cc, interfaces, path = ".", citation = NULL, #
     full[[m]] <- createModulePage(data, docfolder = docfolder)
   }
 
+  # iterate over extra pages
   for (i in names(extraPageBlocks)) {
-    data <- mergeDocumentation(extraPageBlocks[[i]])
-    data$name <- i
-    full[[i]] <- createModulePage(data, docfolder = docfolder)
+    tmp <-  NULL
+    # one section per source
+    for (j in names(extraPageBlocks[[i]])) {
+      data <- mergeDocumentation(extraPageBlocks[[i]][[j]])
+      data$name <- i
+      data$source <- j
+      tmp <- c(tmp, createModulePage(data, docfolder = docfolder, isExtraPage = TRUE))
+    }
+
+    full[[i]] <- tmp
+
   }
 
   return(full)

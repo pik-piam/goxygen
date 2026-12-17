@@ -18,19 +18,27 @@
 #'   \item{seealso}{A vector with names of relevant other documentation pages.}
 #' }
 #' @param docfolder folder the documentation should be written to relative to model folder
+#' @param isExtraPage when set to TRUE, module page sections (e.g. "Interfaces", "Input", "Output",
+#' "Realizations") are not rendered, only titles and descriptions are considered, defaults to FALSE
 #' @return a character vector containing the produced markdown text
 #' @author Jan Philipp Dietrich
 #' @seealso \code{\link{goxygen}}
 #' @export
 
 
-createModulePage <- function(data, docfolder) {
+createModulePage <- function(data, docfolder, isExtraPage = FALSE) {
+
   out <- NULL
   zz <- textConnection("out", open = "w", local = TRUE)
 
-  .header(zz, paste0(data$title, " (", data$name, ")"), 1, id = data$name)
+  if (!is.null(data$title)) .header(zz, paste0(data$title, " (", data$name, ")"), 1, id = data$name)
+
+  .source(data$source, zz)
 
   .section(data$description, zz, "Description", 2)
+
+  # extra pages have none of the sections below
+  if (isExtraPage) return(out)
 
   .header(zz, "Interfaces", 2)
 

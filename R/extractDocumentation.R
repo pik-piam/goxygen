@@ -45,7 +45,7 @@ extractDocumentation <- function(path, startType = NULL, comment = "*'") { # nol
     return(grep(paste0("^(", escapeRegex(comment), "|[^*])"), x, value = TRUE))
   }
 
-  extractBlock <- function(x, comment) {
+  extractBlock <- function(x, comment, path) {
     code <- "@(\\w*) ?(.*)$"
     pattern <- paste0("^(", escapeRegex(comment), ") *", code)
     type <- sub(pattern, "\\2", x[1])
@@ -58,6 +58,7 @@ extractDocumentation <- function(path, startType = NULL, comment = "*'") { # nol
       tryCatch(
         expr = {
           attributes <- yaml::yaml.load(sub(attrPattern, "\\1", rest))
+          attributes$source <- path
           x[1] <- sub("\\{.+\\}", "", x[1])
         },
         error = function(e) {
@@ -131,9 +132,8 @@ extractDocumentation <- function(path, startType = NULL, comment = "*'") { # nol
 
   blocks <- list()
   for (i in seq_along(blocksStart)) {
-    blocks <- c(blocks, extractBlock(x[blocksStart[i]:blocksEnd[i]], comment))
+    blocks <- c(blocks, extractBlock(x[blocksStart[i]:blocksEnd[i]], comment, path))
   }
 
   return(blocks)
-
 }
