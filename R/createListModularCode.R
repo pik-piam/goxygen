@@ -233,12 +233,13 @@ createListModularCode <- function(cc, interfaces, path = ".", citation = NULL, #
   # iterate over extra pages
   for (i in names(extraPageBlocks)) {
     tmp <-  NULL
+
     # one section per source
     for (j in names(extraPageBlocks[[i]])) {
       data <- mergeDocumentation(extraPageBlocks[[i]][[j]])
       data$name <- i
       data$source <- j
-      tmp <- c(tmp, createModulePage(data, docfolder = docfolder, isExtraPage = TRUE))
+      tmp <- c(tmp, createExtraPage(data, docfolder = docfolder))
     }
 
     full[[i]] <- tmp

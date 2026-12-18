@@ -4,7 +4,7 @@
 \alias{createModulePage}
 \title{createModulePage}
 \usage{
-createModulePage(data, docfolder, isExtraPage = FALSE)
+createModulePage(data, docfolder)
 }
 \arguments{
 \item{data}{a list of data entries for the resulting markdown page. Following
@@ -24,9 +24,6 @@ entries can be provided:
 }}
 
 \item{docfolder}{folder the documentation should be written to relative to model folder}
-
-\item{isExtraPage}{when set to TRUE, module page sections (e.g. "Interfaces", "Input", "Output",
-"Realizations") are not rendered, only titles and descriptions are considered, defaults to FALSE}
 }
 \value{
 a character vector containing the produced markdown text
