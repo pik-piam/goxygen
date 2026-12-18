@@ -9,6 +9,7 @@ test_that("flattening evaluates cfg attributes correctly", {
       content = "bar",
       cfg = list(
         extrapage = "page1",
+        source = "source",
         size = "1"
       )
     )
@@ -20,7 +21,7 @@ test_that("flattening evaluates cfg attributes correctly", {
   expect_true(all(c("blocks", "extraPageBlocks") %in% names(f)))
   expect_true(f$blocks$title == "foo")
   expect_true(names(f$extraPageBlocks) == "page1")
-  expect_true(f$extraPageBlocks$page1$description == "bar")
+  expect_true(f$extraPageBlocks$page1$source$description == "bar")
 })
 
 test_that("flattening works for realizations sublist", {
@@ -53,13 +54,15 @@ test_that("flattening works for realizations sublist", {
         description = list(
           content = "bim",
           cfg = list(
-            extrapage = "page1"
+            extrapage = "page1",
+            source = "s"
           )
         ),
         description = list(
           content = "bem",
           cfg = list(
-            extrapage = "page1"
+            extrapage = "page1",
+            source = "s"
           )
         )
       )
@@ -76,7 +79,7 @@ test_that("flattening works for realizations sublist", {
   expect_true(all(c("baz", "bam") %in% f$blocks$realizations$firstRealization$description))
   expect_true(all(c("bom") %in% f$blocks$realizations$secondRealization$description))
 
-  expect_true(length(f$extraPageBlocks$page1) == 2)
-  expect_true(f$extraPageBlocks$page1[1] == "bim")
-  expect_true(f$extraPageBlocks$page1[2] == "bem")
+  expect_true(length(f$extraPageBlocks$page1$s) == 2)
+  expect_true(f$extraPageBlocks$page1$s[1] == "bim")
+  expect_true(f$extraPageBlocks$page1$s[2] == "bem")
 })
