@@ -73,6 +73,20 @@
     .write(zz, data)
   }
 }
+
+#' .source
+#'
+#' helper function which creates a source reference in a markdown document
+#' and skips section when content is empty
+#'
+#' @author Falk Benke
+#' @param data a character vector to be written to the markdown document
+#' @param zz a connection object of class "textConnection" containing the markdown document
+.source <- function(data, zz) {
+  if (!is.null(data)) writeLines(paste0("Source: ", data), zz)
+  .empty(zz)
+}
+
 #' .interfaceplot
 #'
 #' helper function which includes interface plot figures in a markdown document, if available.

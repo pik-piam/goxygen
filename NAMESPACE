@@ -5,29 +5,38 @@ export(buildHTML)
 export(buildMarkdown)
 export(buildTEX)
 export(check_pandoc)
+export(createExtraPage)
 export(createIndexPage)
 export(createModulePage)
 export(createSimplePage)
 export(extractDocumentation)
 export(gamsequation2tex)
 export(goxygen)
-importFrom(citation,cff2bibentry)
-importFrom(citation,read_cff)
-importFrom(gms,codeCheck)
-importFrom(gms,is.modularGAMS)
-importFrom(gms,modules_interfaceplot)
+importFrom(citation,
+  cff2bibentry,
+  read_cff
+)
+importFrom(gms,
+  codeCheck,
+  is.modularGAMS,
+  modules_interfaceplot
+)
 importFrom(pander,pandoc.table.return)
-importFrom(stringi,stri_count_fixed)
-importFrom(stringi,stri_extract_all_regex)
-importFrom(stringi,stri_extract_first_regex)
-importFrom(stringi,stri_replace_all_fixed)
-importFrom(stringi,stri_replace_all_regex)
-importFrom(stringi,stri_replace_first_fixed)
-importFrom(stringi,stri_replace_first_regex)
-importFrom(stringi,stri_write_lines)
-importFrom(utils,capture.output)
-importFrom(utils,packageVersion)
-importFrom(utils,tail)
-importFrom(utils,toBibtex)
+importFrom(stringi,
+  stri_count_fixed,
+  stri_extract_all_regex,
+  stri_extract_first_regex,
+  stri_replace_all_fixed,
+  stri_replace_all_regex,
+  stri_replace_first_fixed,
+  stri_replace_first_regex,
+  stri_write_lines
+)
+importFrom(utils,
+  capture.output,
+  packageVersion,
+  tail,
+  toBibtex
+)
 importFrom(withr,local_dir)
 importFrom(yaml,as.yaml)

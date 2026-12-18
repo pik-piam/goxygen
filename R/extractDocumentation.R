@@ -45,7 +45,7 @@ extractDocumentation <- function(path, startType = NULL, comment = "*'") { # nol
     return(grep(paste0("^(", escapeRegex(comment), "|[^*])"), x, value = TRUE))
   }
 
-  extractBlock <- function(x, comment) {
+  extractBlock <- function(x, comment, path) {
     code <- "@(\\w*) ?(.*)$"
     pattern <- paste0("^(", escapeRegex(comment), ") *", code)
     type <- sub(pattern, "\\2", x[1])
@@ -58,6 +58,7 @@ extractDocumentation <- function(path, startType = NULL, comment = "*'") { # nol
       tryCatch(
         expr = {
           attributes <- yaml::yaml.load(sub(attrPattern, "\\1", rest))
+          attributes$source <- path
           x[1] <- sub("\\{.+\\}", "", x[1])
         },
         error = function(e) {
@@ -89,7 +90,11 @@ extractDocumentation <- function(path, startType = NULL, comment = "*'") { # nol
     } else if (type == "code") {
       com <- grepl(paste0("^", escapeRegex(comment), " *"), x)
       x[!com] <- paste0("```\n", x[!com], "\n```")
-      x[com] <- sub(paste0("^", escapeRegex(comment), " *"), "", x[com])
+      # drop the comment marker at the beginning of the line and all following whitespaces
+      # with one exception: if an asterisk follows, don't drop the whitespaces as they
+      # should be interpreted as items of a sublist in markdown
+      x[com] <- sub(paste0("^", escapeRegex(comment), "(?= *\\*)|^", escapeRegex(comment), " *"),
+                    "", x[com], perl = TRUE)
       x[1] <- sub(code, "\\2", x[1])
       x <- paste(x, collapse = "\n")
       x <- gsub("\n```\n```\n", "\n", x, fixed = TRUE)
@@ -99,7 +104,10 @@ extractDocumentation <- function(path, startType = NULL, comment = "*'") { # nol
       return(NULL)
     } else {
       x <- grep(paste0("^", escapeRegex(comment), " *"), x, value = TRUE)
-      x <- sub(paste0("^", escapeRegex(comment), " *"), "", x)
+      # drop the comment marker at the beginning of the line and all following whitespaces
+      # with one exception: if an asterisk follows, don't drop the whitespaces as they
+      # should be interpreted as items of a sublist in markdown
+      x <- sub(paste0("^", escapeRegex(comment), "(?= *\\*)|^", escapeRegex(comment), " *"), "", x, perl = TRUE)
       x[1] <- sub(code, "\\2", x[1])
     }
 
@@ -131,9 +139,8 @@ extractDocumentation <- function(path, startType = NULL, comment = "*'") { # nol
 
   blocks <- list()
   for (i in seq_along(blocksStart)) {
-    blocks <- c(blocks, extractBlock(x[blocksStart[i]:blocksEnd[i]], comment))
+    blocks <- c(blocks, extractBlock(x[blocksStart[i]:blocksEnd[i]], comment, path))
   }
 
   return(blocks)
-
 }

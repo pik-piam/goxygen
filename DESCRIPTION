@@ -1,8 +1,8 @@
 Type: Package
 Package: goxygen
 Title: In-Code Documentation for 'GAMS'
-Version: 1.5.1
-Date: 2026-09-16
+Version: 1.5.2
+Date: 2026-12-18
 Authors@R: c(
     person("Jan Philipp", "Dietrich", , "dietrich@pik-potsdam.de", role = c("aut", "cre")),
     person("Kristine", "Karstens", , "karstens@pik-potsdam.de", role = "aut"),
@@ -28,11 +28,12 @@ Suggests:
     covr,
     knitr,
     rmarkdown,
+    qgraph,
     testthat
 VignetteBuilder:
     knitr
 Encoding: UTF-8
 LazyData: no
-RoxygenNote: 7.3.3
 SystemRequirements: pandoc
 Config/Needs/website: tidyverse/tidytemplate
+Config/roxygen2/version: 8.1.2

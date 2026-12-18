@@ -26,6 +26,7 @@
 #'
 #' @author Falk Benke
 flattenPageBlockList <- function(data) {
+
   extraPageBlocks <- list()
   tmp <- data
   data <- list()
@@ -49,20 +50,20 @@ flattenPageBlockList <- function(data) {
       # handle base case
       cfg <- tmp[[i]]$cfg
 
+      supportedCfgEntries <- c("extrapage", "source")
       # cfg entries other than extrapage are ignored for now
-      if (length(setdiff(names(cfg), "extrapage") > 0)) {
+      if (length(setdiff(names(cfg), supportedCfgEntries) > 0)) {
         warning(paste0("The following settings are not supported and will be ignored: ",
-                       paste0(setdiff(names(cfg), "extrapage"), collapse = ", ")))
+                       paste0(setdiff(names(cfg), supportedCfgEntries), collapse = ", ")))
       }
-
       l <- list(tmp[[i]]$content)
       names(l) <- names(tmp)[i]
 
-      if (!is.null(cfg$extrapage)) {
-        # extra page blocks are separated from the rest and sorted in sublists per page
-        extraPageBlocks[[cfg$extrapage]] <- append(extraPageBlocks[[cfg$extrapage]], l)
-      } else {
+      if (is.null(cfg$extrapage)) {
         data <- append(data, l)
+      } else {
+        # extra page blocks are separated from the rest and sorted in sublists per page and source
+        extraPageBlocks[[cfg$extrapage]][[cfg$source]] <- append(extraPageBlocks[[cfg$extrapage]][[cfg$source]], l)
       }
     }
   }

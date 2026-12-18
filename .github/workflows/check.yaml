@@ -7,51 +7,30 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, master]
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
     if: github.event.pull_request.draft == false
+    container:
+      image: ghcr.io/pik-piam/ci-image:latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: r-lib/actions/setup-pandoc@v2
-
-      - uses: r-lib/actions/setup-r@v2
-        with:
-          use-public-rspm: true
-          extra-repositories: "https://rse.pik-potsdam.de/r/packages"
-
-      - uses: r-lib/actions/setup-r-dependencies@v2
-        with:
-          extra-packages: |
-            lucode2
-            covr
-            madrat
-            magclass
-            citation
-            gms
-            goxygen
-            GDPuc
-          # piam packages also available on CRAN (madrat, magclass, citation,
-          # gms, goxygen, GDPuc) will usually have an outdated binary version
-          # available; by using extra-packages we get the newest version
+      - name: Install package and dependencies
+        shell: Rscript {0}
+        run: |
+          options(repos = c(pikpiam = 'https://pik-piam.r-universe.dev',
+                            CRAN = Sys.getenv('RSPM')))
+          pak::pak()
 
       - name: Run pre-commit checks
         shell: bash
         run: |
-          python -m pip install pre-commit
-          python -m pip freeze --local
           pre-commit run --show-diff-on-failure --color=always --all-files
-
-      - name: Verify validation key
-        shell: Rscript {0}
-        run: lucode2:::validkey(stopIfInvalid = TRUE)
-
-      - name: Verify that lucode2::buildLibrary was successful
-        if: github.event_name == 'pull_request'
-        shell: Rscript {0}
-        run: lucode2:::isVersionUpdated()
 
       - name: Checks
         shell: Rscript {0}
@@ -65,26 +44,55 @@ jobs:
         run: |
           nonDummyTests <- setdiff(list.files("./tests/testthat/"), c("test-dummy.R", "_snaps"))
           if(length(nonDummyTests) > 0 && !lucode2:::loadBuildLibraryConfig()[["skipCoverage"]]) {
-            coverage <- covr::package_coverage(quiet = FALSE)
-            # The following function might be unnecessary if r-lib/covr#616 gets merged
-            to_simple_codecov <- function(coverage) {
-              fullLineCoverage <- covr:::per_line(coverage)
-              data <- Map(function(fileCoverage) {
-                resultCoverage <- lapply(fileCoverage$coverage, jsonlite::unbox)
-                names(resultCoverage) <- seq_along(resultCoverage)
-                return(resultCoverage)
-              }, fullLineCoverage)
-              return(jsonlite::toJSON(list("coverage" = data), na = "null"))
-            }
-            writeLines(to_simple_codecov(coverage), "simple-codecov.json")
+            covr::lcov(covr::package_coverage(quiet = FALSE))
           }
         env:
           NOT_CRAN: "true"
 
-      - uses: codecov/codecov-action@v4
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         if: ${{ github.event_name != 'pull_request' }}
         with:
-          file: ./simple-codecov.json
-          plugin: noop
-          disable_search: true
           token: ${{ secrets.CODECOV_TOKEN }}
+
+  checkVersion:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.draft == false
+    container:
+      image: rocker/r-ubuntu:latest
+
+    steps:
+      - name: Install git
+        shell: bash
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - uses: actions/checkout@v7
+
+      - name: Install lucode2
+        shell: Rscript {0}
+        run: |
+          install.packages("pak", repos = sprintf("https://r-lib.github.io/p/pak/stable/%s/%s/%s",
+                                                  .Platform$pkgType, R.Version()$os, R.Version()$arch))
+          options(repos = c(pikpiam = 'https://pik-piam.r-universe.dev',
+                            CRAN = 'https://p3m.dev/cran/__linux__/noble/latest'))
+          # lucode2 itself checks its version with the code of this commit, as the release may lack features used below
+          isLucode2 <- file.exists("DESCRIPTION") && read.dcf("DESCRIPTION", fields = "Package")[[1]] == "lucode2"
+          pak::pak(if (isLucode2) "local::." else "lucode2")
+
+      - name: Verify validation key
+        shell: Rscript {0}
+        run: lucode2:::validkey(stopIfInvalid = TRUE)
+
+      # Compare the PR with the current base branch (and not the latest release, which might not include the most recent changes)
+      - name: Fetch base branch
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin "+refs/heads/${GITHUB_BASE_REF}:refs/remotes/origin/${GITHUB_BASE_REF}"
+
+      - name: Verify that lucode2::buildLibrary was successful
+        if: github.event_name == 'pull_request'
+        shell: Rscript {0}
+        run: lucode2:::isVersionUpdated(base = paste0("origin/", Sys.getenv("GITHUB_BASE_REF")))
